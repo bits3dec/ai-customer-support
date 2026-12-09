@@ -1,6 +1,6 @@
 # AI Customer Support
 
-An AI email agent for **Harbor & Pine**, a home and outdoor store that sells on Amazon. It polls a Gmail inbox, sorts each customer email into a section, writes a reply from a Postgres knowledge base, and hands risky cases to a person.
+An AI email agent for **Preetom's Shop**, a home and outdoor store that sells on Amazon. It polls a Gmail inbox, sorts each customer email into a section, writes a reply from a Postgres knowledge base, and hands risky cases to a person.
 
 > **Design rule:** *the models propose, Python decides.* LLMs classify and draft replies. Deterministic code makes the final reply-or-escalate call.
 

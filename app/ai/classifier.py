@@ -4,7 +4,7 @@ from app.ai.schemas import Classification
 from app.config import settings
 
 INSTRUCTIONS = """
-You triage customer emails for Harbor & Pine, a home and outdoor store that sells on Amazon.
+You triage customer emails for Preetom's Shop, a home and outdoor store that sells on Amazon.
 Read the email thread and classify the latest customer message.
 
 Sections:
@@ -24,7 +24,7 @@ Set needs_human to true when the customer:
 - asks about a topic none of the sections cover
 
 Write the acknowledgement in the customer's language. Greet them, thank them for the message,
-say that a colleague replies within one business day, and sign off with "Harbor & Pine support".
+say that a colleague replies within one business day, and sign off with "Preetom's Shop support".
 Never mention AI.
 """
 
