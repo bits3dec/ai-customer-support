@@ -4,6 +4,13 @@ An AI email agent for **Preetom's Shop**, a home and outdoor store that sells on
 
 > **Design rule:** *the models propose, Python decides.* LLMs classify and draft replies. Deterministic code makes the final reply-or-escalate call.
 
+The repo has two parts:
+
+- **Backend** ([app/](app/)): a Python poller that runs the email pipeline, plus a FastAPI server with a small JSON API.
+- **Frontend** ([dashboard/](dashboard/)): a React dashboard to watch events, read tickets and edit the knowledge base. FastAPI serves the built dashboard from `/`.
+
+![Overview: Thread → Classify (Haiku) → Agent with tools (Sonnet) → Python decides → Send reply or Escalate](docs/images/overview.png)
+
 ---
 
 ## Architecture
@@ -76,27 +83,76 @@ flowchart TD
 
 ---
 
+## Dashboard (frontend)
+
+A single-page app in [dashboard/](dashboard/). Sign in with `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD`. It has three tabs:
+
+| Tab | What it shows | API used |
+|-----|---------------|----------|
+| **Events** | The latest 100 processed Gmail messages with status, attempts and errors. A **Check inbox now** button runs one poll on demand. | `GET /api/events`, `POST /api/poll` |
+| **Tickets** | One row per Gmail thread with category, status and `proposed_action`. Click a ticket to read its in/out messages. | `GET /api/tickets`, `GET /api/tickets/{id}/messages` |
+| **Knowledge base** | Entries grouped by section. Pick one, edit its title and content, then save. The agent uses the change on the next email. | `GET /api/knowledge-base`, `PUT /api/knowledge-base/{id}` |
+
+The login is HTTP Basic auth. The browser keeps the credentials in `sessionStorage` and sends them with each `/api` request ([dashboard/src/lib/api.ts](dashboard/src/lib/api.ts)). A `401` logs the user out.
+
+---
+
+## API (backend)
+
+Defined in [app/main.py](app/main.py). Every `/api` route needs HTTP Basic auth. If `DASHBOARD_PASSWORD` is empty, every login fails.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/health` | Health check (no auth) |
+| `GET` | `/api/login` | Checks the credentials |
+| `GET` | `/api/events` | Lists recent events |
+| `GET` | `/api/tickets` | Lists recent tickets |
+| `GET` | `/api/tickets/{ticket_id}/messages` | Lists one ticket's messages |
+| `GET` | `/api/knowledge-base` | Lists KB entries |
+| `PUT` | `/api/knowledge-base/{entry_id}` | Updates an entry's `title` and `content` |
+| `POST` | `/api/poll` | Runs one poll now; returns the number of messages found |
+
+If `dashboard/dist` exists, FastAPI serves it at `/`. It is mounted after the API routes, so `/api/*` and `/health` take priority.
+
+---
+
 ## Project structure
 
 ```
-app/
-├── poller.py         # Entry point: polling loop
-├── pipeline.py       # Handles one message (idempotency, skips, tickets, send)
-├── guards.py         # Skips mail the bot must not answer
-├── gmail.py          # Gmail API wrapper + thread formatting
-├── db.py             # Postgres access (events, tickets, messages, knowledge_base)
-├── config.py         # Settings from .env (pydantic-settings)
-├── main.py           # FastAPI app (/health)
+app/                      # Backend (Python)
+├── poller.py             # Entry point: polling loop (poll_once is also used by POST /api/poll)
+├── pipeline.py           # Handles one message (idempotency, skips, tickets, send)
+├── guards.py             # Skips mail the bot must not answer
+├── gmail.py              # Gmail API wrapper + thread formatting
+├── db.py                 # Postgres access (events, tickets, messages, knowledge_base)
+├── config.py             # Settings from .env (pydantic-settings)
+├── main.py               # FastAPI app: /health, /api/*, serves the dashboard
 └── ai/
-    ├── decide.py     # Orchestrates the AI steps → Decision
-    ├── classifier.py # Triage agent (fast model)
-    ├── agent.py      # Reply agent with KB tools (stronger model)
-    ├── rules.py      # Rules that pick the next step for an issue
-    └── schemas.py    # Pydantic models: Classification, AgentReply, Issue, Decision
+    ├── decide.py         # Orchestrates the AI steps → Decision
+    ├── classifier.py     # Triage agent (fast model)
+    ├── agent.py          # Reply agent with KB tools (stronger model)
+    ├── rules.py          # Rules that pick the next step for an issue
+    └── schemas.py        # Pydantic models: Classification, AgentReply, Issue, Decision
+dashboard/                # Frontend (React + Vite + shadcn/ui)
+└── src/
+    ├── App.tsx           # Login gate + tabs
+    ├── lib/api.ts        # fetch wrapper with Basic auth
+    ├── lib/types.ts      # Types for events, tickets, messages, KB entries
+    ├── components/       # status-badge, theme-provider, shadcn ui/*
+    └── pages/            # login, events, tickets, knowledge-base
+knowledge_base/           # Markdown source for the KB (one file per section)
+supabase/migrations/      # SQL schema: events, tickets, messages, knowledge_base
 evals/
-└── run_evals.py      # pydantic-evals on golden emails (section + action match)
+├── golden_emails.py      # Test emails with expected section + action
+└── run_evals.py          # pydantic-evals on the golden emails
 scripts/
-└── get_refresh_token.py  # One-time Gmail OAuth helper
+├── get_refresh_token.py  # One-time Gmail OAuth helper
+├── gmail_check.py        # Smoke test: read one email and reply
+└── seed_knowledge_base.py # Load knowledge_base/*.md into Postgres
+playground/
+└── try_pipeline.py       # Run decide() on a sample email
+Dockerfile                # Builds the dashboard, then the Python image
+docker-compose.yml        # Two services: api (port 8080) and poller
 ```
 
 ---
@@ -110,8 +166,10 @@ scripts/
 | Models | Classifier: `claude-haiku-5-5` · Agent: `claude-sonnet-5-5` (configurable) |
 | Email | Gmail API (`gmail.modify` scope) |
 | Storage | Postgres via `psycopg` 3 |
-| API | FastAPI |
+| API | FastAPI (HTTP Basic auth on `/api`) |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui |
 | Evals | `pydantic-evals` |
+| Deploy | Docker (multi-stage build) + Docker Compose |
 
 ---
 
@@ -119,7 +177,8 @@ scripts/
 
 **1. Install**
 ```bash
-uv sync
+uv sync                          # backend
+cd dashboard && npm install      # frontend
 ```
 
 **2. Gmail credentials.** Download an OAuth client from Google Cloud and save it as `credentials.json`. Then run:
@@ -138,17 +197,35 @@ uv run python scripts/get_refresh_token.py   # prints GOOGLE_* values
 | `POLL_INTERVAL_SECONDS` | Poll frequency (default 60) |
 | `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` | Dashboard credentials |
 
-**4. Database.** You need these tables: `events`, `tickets`, `messages` and `knowledge_base` (`section`, `title`, `content`). Load the knowledge base with sections that match the classifier's sections, plus `brand-and-tone` and `escalation-rules`.
+**4. Database.** Create the tables from [supabase/migrations/20261205133801_create_tables.sql](supabase/migrations/20261205133801_create_tables.sql) (`events`, `tickets`, `messages`, `knowledge_base`). Then load the knowledge base from [knowledge_base/](knowledge_base/). Each file becomes a section and each `##` heading becomes an entry:
+```bash
+uv run python scripts/seed_knowledge_base.py
+```
 
 ---
 
 ## Run
 
+**Local development**
 ```bash
-uv run python -m app.poller          # start the email agent
-uv run fastapi dev app/main.py       # API (health check)
-uv run python -m evals.run_evals     # run the golden-email evals
+uv run python -m app.poller          # email agent (polling loop)
+uv run fastapi dev app/main.py       # API on http://127.0.0.1:8000
+cd dashboard && npm run dev          # dashboard on http://localhost:5173 (proxies /api to :8000)
+uv run python -m evals.run_evals     # golden-email evals
 ```
+
+To serve the dashboard from FastAPI instead, run `npm run build` in `dashboard/`. FastAPI then serves `dashboard/dist` at `/`.
+
+**Docker**
+```bash
+docker compose up --build
+```
+This starts two containers from the same image:
+
+- `api`: uvicorn on `127.0.0.1:8080` with the built dashboard
+- `poller`: the email loop
+
+Both read `.env`.
 
 ---
 
