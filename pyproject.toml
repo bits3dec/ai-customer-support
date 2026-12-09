@@ -1,7 +1,7 @@
 [project]
 name = "ai-customer-support"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI email support agent: classifies customer emails with Claude, replies from a knowledge base, and escalates risky cases"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
