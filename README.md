@@ -11,6 +11,18 @@ The repo has two parts:
 
 ![Overview: Thread → Classify (Haiku) → Agent with tools (Sonnet) → Python decides → Send reply or Escalate](docs/images/overview.png)
 
+<!--
+## Demo
+
+TODO: uncomment this section once the video and screenshots exist.
+
+▶️ **[Watch the 3-minute demo](VIDEO_URL)**: a customer email comes in, the agent replies, an angry refund request is escalated, and a knowledge-base edit changes the next reply.
+
+| Events | Tickets | Knowledge base |
+|--------|---------|----------------|
+| ![Events tab: processed Gmail messages with status and a Check inbox now button](docs/images/dashboard-events.png) | ![Tickets tab: one row per thread with category, status and proposed action](docs/images/dashboard-tickets.png) | ![Knowledge base tab: editing an entry the agent uses on the next email](docs/images/dashboard-knowledge-base.png) |
+-->
+
 ---
 
 ## Architecture
