@@ -15,4 +15,4 @@ The warranty covers manufacturing faults. It does not cover damage from use, suc
 
 ## Other products
 
-Any other Harbor & Pine product: returns through Amazon within 30 days, and a 2-year warranty on manufacturing faults.
+Any other Preetom's Shop product: returns through Amazon within 30 days, and a 2-year warranty on manufacturing faults.

@@ -26,7 +26,7 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
     <div className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Harbor &amp; Pine support</CardTitle>
+          <CardTitle>Preetom's Shop support</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="flex flex-col gap-4">

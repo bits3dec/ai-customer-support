@@ -14,7 +14,7 @@ Friendly, calm, and short. Write like a helpful person in a small team, not like
 
 End every email with:
 
-Harbor & Pine support
+Preetom's Shop support
 
 ## Never
 

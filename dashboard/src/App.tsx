@@ -22,7 +22,7 @@ export default function App() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Harbor &amp; Pine support</h1>
+        <h1 className="text-lg font-semibold">Preetom's Shop support</h1>
         <Button variant="outline" onClick={logOut}>
           Log out
         </Button>
