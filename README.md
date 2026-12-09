@@ -15,8 +15,10 @@ The repo has two parts:
 
 ▶️ **[Watch the demo](https://www.loom.com/share/bca40135ab7c470b98d9b46d9b1bb700)**: a customer email comes in, the agent replies, an angry refund request is escalated, and a knowledge-base edit changes the next reply.
 
+![Events tab: processed Gmail messages with status and a Check inbox now button](docs/images/dashboard-events.png)
+
 <!--
-TODO: uncomment once the dashboard screenshots exist in docs/images/.
+TODO: once the Tickets and Knowledge base screenshots exist in docs/images/, replace the image above with this table.
 
 | Events | Tickets | Knowledge base |
 |--------|---------|----------------|
