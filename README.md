@@ -11,12 +11,12 @@ The repo has two parts:
 
 ![Overview: Thread → Classify (Haiku) → Agent with tools (Sonnet) → Python decides → Send reply or Escalate](docs/images/overview.png)
 
-<!--
 ## Demo
 
-TODO: uncomment this section once the video and screenshots exist.
+▶️ **[Watch the demo](https://www.loom.com/share/bca40135ab7c470b98d9b46d9b1bb700)**: a customer email comes in, the agent replies, an angry refund request is escalated, and a knowledge-base edit changes the next reply.
 
-▶️ **[Watch the 3-minute demo](VIDEO_URL)**: a customer email comes in, the agent replies, an angry refund request is escalated, and a knowledge-base edit changes the next reply.
+<!--
+TODO: uncomment once the dashboard screenshots exist in docs/images/.
 
 | Events | Tickets | Knowledge base |
 |--------|---------|----------------|
